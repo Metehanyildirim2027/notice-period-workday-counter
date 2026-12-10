@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notice Period & Workday Counter</title>
+  <style>
+    :root {
+      --bg: #07140d;
+      --card: #0d2116;
+      --card-2: #132d1f;
+      --green: #22c55e;
+      --green-bright: #4ade80;
+      --green-dark: #15803d;
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --border: rgba(74, 222, 128, 0.24);
+      --accent: #a3e635;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f2e1d 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green-bright);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 25px;
+      line-height: 1.2;
+      color: var(--green-bright);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green-bright);
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 13px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .check-row span {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--green-bright), var(--green-dark));
+      color: #04130a;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      margin-top: 4px;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .result-box {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid var(--green);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(34, 197, 94, 0.14);
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .tier-banner {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid var(--green);
+      color: var(--green-bright);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .breakdown {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .breakdown div {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(74, 222, 128, 0.16);
+      padding: 4px 0;
+    }
+
+    .breakdown div:last-child {
+      border-bottom: none;
+    }
+
+    .btn-copy {
+      width: 100%;
+      background: transparent;
+      color: var(--green-bright);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: rgba(34, 197, 94, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <span class="badge">Free Career & HR Tool</span>
+    <h1>Notice Period & Workday Counter</h1>
+    <p class="subtitle">
+      Calculate your exact net working days, weekend days off, and total notice timeline between two dates.
+    </p>
+
+    <section class="panel">
+      <div class="row">
+        <div class="field">
+          <label for="startDate">Start Date</label>
+          <input type="date" id="startDate" />
+        </div>
+
+        <div class="field">
+          <label for="endDate">End / Last Working Day</label>
+          <input type="date" id="endDate" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="weekendMode">Weekend Schedule</label>
+          <select id="weekendMode">
+            <option value="sat_sun" selected>Sat & Sun Off (5-Day Week)</option>
+            <option value="sun_only">Sunday Only Off (6-Day Week)</option>
+            <option value="fri_sat">Fri & Sat Off (Middle East)</option>
+            <option value="none">No Weekends Off (7-Day)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="publicHolidays">Public Holidays / PTO Days</label>
+          <input type="number" id="publicHolidays" min="0" max="60" value="0" placeholder="0" />
+        </div>
+      </div>
+
+      <label class="check-row" for="includeEnd">
+        <input type="checkbox" id="includeEnd" checked />
+        <span>Include both start and end dates in count</span>
+      </label>
+
+      <button class="btn-primary" id="calcBtn" type="button">Calculate Net Workdays</button>
+    </section>
+
+    <section class="result-box" id="resultBox">
+      <div class="tier-banner" id="tierBanner">🟢 WORKDAY BREAKDOWN READY</div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-val" id="netWorkdaysVal">0</div>
+          <div class="stat-lbl">Net Workdays</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="calendarDaysVal">0</div>
+          <div class="stat-lbl">Calendar Days</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="totalHoursVal">0h</div>
+          <div class="stat-lbl">Est. Work Hours</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div>
+          <span>Total Calendar Days</span>
+          <strong id="bCalendar">0 days</strong>
+        </div>
+        <div>
+          <span>Weekend Days Excluded</span>
+          <strong id="bWeekends">0 days</strong>
+        </div>
+        <div>
+          <span>Holidays / PTO Deducted</span>
+          <strong id="bHolidays">0 days</strong>
+        </div>
+        <div>
+          <span>Equivalent Work Weeks</span>
+          <strong id="bWeeks">0.0 wks</strong>
+        </div>
+      </div>
+
+      <button class="btn-copy" id="copyBtn" type="button">📋 Copy Workday Summary</button>
+    </section>
+  </main>
+
+  <script>
+    const startInput = document.getElementById("startDate");
+    const endInput = document.getElementById("endDate");
+    const calcBtn = document.getElementById("calcBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const resultBox = document.getElementById("resultBox");
+    const tierBanner = document.getElementById("tierBanner");
+
+    let latestSummary = "";
+
+    function toInputDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // Set clean default range: today -> +14 days (standard 2-week notice)
+    const today = new Date();
+    const twoWeeksLater = new Date(today);
+    twoWeeksLater.setDate(today.getDate() + 14);
+    startInput.value = toInputDate(today);
+    endInput.value = toInputDate(twoWeeksLater);
+
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function isWeekend(dayOfWeek, mode) {
+      // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat
+      if (mode === "sat_sun") return dayOfWeek === 0 || dayOfWeek === 6;
+      if (mode === "sun_only") return dayOfWeek === 0;
+      if (mode === "fri_sat") return dayOfWeek === 5 || dayOfWeek === 6;
+      return false;
+    }
+
+    function getStatusBanner(netDays) {
+      if (netDays >= 20) {
+        return "🌲 EXTENDED NOTICE / SPRINT — 4+ full work weeks";
+      }
+      if (netDays >= 10) {
+        return "✅ STANDARD 2-WEEK WINDOW — Clean handover timeline";
+      }
+      return "⚡ SHORT COUNTDOWN — Less than 2 work weeks left";
+    }
+
+    function calculateWorkdays() {
+      const start = parseLocalDate(startInput.value);
+      const end = parseLocalDate(endInput.value);
+      const weekendMode = document.getElementById("weekendMode").value;
+      const holidays = Math.max(0, parseInt(document.getElementById("publicHolidays").value || "0", 10));
+      const includeEnd = document.getElementById("includeEnd").checked;
+
+      if (!start || !end) {
+        alert("Please select both a start date and an end date.");
+        return;
+      }
+
+      if (end < start) {
+        alert("End date must be on or after the start date.");
+        return;
+      }
+
+      const cursor = new Date(start);
+      const limit = new Date(end);
+      if (!includeEnd) {
+        limit.setDate(limit.getDate() - 1);
+      }
+
+      let calendarDays = 0;
+      let weekendDays = 0;
+      let rawWorkdays = 0;
+
+      while (cursor <= limit) {
+        calendarDays += 1;
+        if (isWeekend(cursor.getDay(), weekendMode)) {
+          weekendDays += 1;
+        } else {
+          rawWorkdays += 1;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      const deductedHolidays = Math.min(rawWorkdays, holidays);
+      const netWorkdays = Math.max(0, rawWorkdays - deductedHolidays);
+      const estHours = netWorkdays * 8;
+      const workWeeks = (netWorkdays / 5).toFixed(1);
+
+      document.getElementById("netWorkdaysVal").textContent = netWorkdays;
+      document.getElementById("calendarDaysVal").textContent = calendarDays;
+      document.getElementById("totalHoursVal").textContent = `${estHours}h`;
+
+      document.getElementById("bCalendar").textContent = `${calendarDays} days`;
+      document.getElementById("bWeekends").textContent = `${weekendDays} days`;
+      document.getElementById("bHolidays").textContent = `${deductedHolidays} days`;
+      document.getElementById("bWeeks").textContent = `${workWeeks} wks`;
+
+      tierBanner.textContent = getStatusBanner(netWorkdays);
+
+      latestSummary = [
+        `🟢 Notice & Workday Count (${startInput.value} to ${endInput.value})`,
+        `• Net Workdays: ${netWorkdays} days (${estHours} hrs / ${workWeeks} work weeks)`,
+        `• Calendar Days: ${calendarDays} | Weekends Off: ${weekendDays} | Holidays/PTO: ${deductedHolidays}`
+      ].join("\n");
+
+      copyBtn.textContent = "📋 Copy Workday Summary";
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    calcBtn.addEventListener("click", calculateWorkdays);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!latestSummary) return;
+      try {
+        await navigator.clipboard.writeText(latestSummary);
+        copyBtn.textContent = "✅ Copied to Clipboard!";
+      } catch {
+        copyBtn.textContent = "⚠️ Copy not supported here";
+      }
+    });
+  </script>
+</body>
+          </html>
